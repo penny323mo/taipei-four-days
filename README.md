@@ -1,2 +1,7 @@
-# taipei-four-days
-Mobile-first Taipei itinerary with transport, food, gifts, and offline notes.
+# 台北四日｜慢遊路線
+
+手機優先的台北行程卡。無登入、無分析追蹤、無私人訂單資料。手信勾選只存瀏覽器。首次連線載入後可離線查看日程；導航及即時交通需連線。
+
+## 開啟
+
+使用任何靜態網站伺服器從本資料夾提供檔案。GitHub Pages 可從 main / root 發佈。更新資源時同步遞增 sw.js 的快取版本。
