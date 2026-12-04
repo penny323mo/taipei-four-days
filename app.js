@@ -179,6 +179,9 @@ const pickMeta=[
 
 const cats={rice:'早餐',oyster:'夜市小食',noodle:'麵飯',beef:'麵飯',dtf:'江浙點心'};
 const candidates=[...rows.map(r=>({name:r.name,area:r.area,cat:cats[r.id],street:r.street,desc:r.dish+'｜'+pinNote(r)+'｜'+r.hours,mode:booking[r.id][0],tel:booking[r.id][1],source:r.source,pin:r.id,photo:r})),...extraFood.map(([name,area,cat,street,desc,mode,tel,source,reserve])=>({name,area,cat,street,desc,mode,tel,source,reserve}))];
+const dishPhotos={"阜杭豆漿": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/Doujiang_and_youtiao_Taipei.jpg/330px-Doujiang_and_youtiao_Taipei.jpg", "阜杭豆漿同油條 · KQuhen · CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Doujiang_and_youtiao_Taipei.jpg"], "鼎泰豐101店": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/1/11/Steamed_xiaolongbao_served_in_a_traditional_Chinese_steaming_basket_at_a_Din_Tai_Fung_restaurant_in_Taipei_20090321.jpg/330px-Steamed_xiaolongbao_served_in_a_traditional_Chinese_steaming_basket_at_a_Din_Tai_Fung_restaurant_in_Taipei_20090321.jpg", "鼎泰豐小籠包（拍攝分店未核實） · Banzai Hiroaki · CC BY 2.0", "https://commons.wikimedia.org/wiki/File:Steamed_xiaolongbao_served_in_a_traditional_Chinese_steaming_basket_at_a_Din_Tai_Fung_restaurant_in_Taipei_20090321.jpg"]};
+for(const r of candidates){const d=dishPhotos[r.name];if(d)r.photo={image:d[0],photo:d[1],photoLink:d[2]};if(r.name==="圓環邊蚵仔煎")delete r.photo;}
+candidates.sort((a,b)=>Boolean(b.photo)-Boolean(a.photo));
 const transform=(entries)=>entries.map(([name,area,cat,street,desc,source])=>({name,area,cat,street,desc,source}));
 let bookmarked={};const favKey='taipei-directory-favs-v1';
 try{bookmarked=JSON.parse(localStorage.getItem(favKey)||'{}')||{};}catch{}
@@ -234,14 +237,68 @@ initDir('gifts','台北手信','TAIPEI / GIFTS','分區比較糕餅、茶、糖�
 initDir('browse','逛街熱點','TAIPEI / EXPLORE','老街、夜市、室內商場、文創同限定活動。');
 refreshSaved();
 function applyBranchLink(kind,area){dirSettings[kind]?.viaArea(area);if(location.hash!=='#'+kind)location.hash=kind;}
+const way=[
+ [[['永樂市場','由市場外圍開始。夜晚商戶收舖，可以直接去第三站。','永樂市場 台北','walking'],['霞海城隍廟','沿迪化街向南走，廟喺永樂市場附近。','台北霞海城隍廟','walking'],['寧夏夜市','唔想再轉車，就喺夜市分食。','寧夏夜市','walking']],
+ [['中山站','行去 R11／G14 1號出口；想避雨先入誠品。','中山站 1號出口 台北','transit'],['誠品南西','書店、選物同洗手間都喺商場。','誠品生活南西','walking'],['赤峰街','由誠品行過去，留時間慢逛小店。','赤峰街 台北','walking'],['心中山','想繼續行可以沿線形公園行向雙連。','心中山線形公園','walking']],
+ [['101／世貿站','搭紅線往象山，R03 4號出口連商場。','台北101世貿站4號出口','transit'],['101 B1','先食飯或買手信；鼎泰豐多人就轉美食廣場。','台北101購物中心','walking'],['香堤大道','經微風南山同威秀去市集，唔使再搭車。','信義香堤大道廣場','walking']]],
+ [[['101／世貿站','由中山 R11 搭紅線往象山，R03 4號出口落。','台北101世貿站4號出口','transit'],['101 B1','補手信或者食點心；排隊太耐就轉美食廣場。','台北101購物中心','walking'],['香堤大道','12/6 係歐洲聖誕市集最後一日；經微風南山、威秀。','信義香堤大道廣場','walking']],
+ [['誠品南西','落雨留室內，唔使硬行赤峰街。','誠品生活南西','walking'],['赤峰街','行小店同咖啡，逛夠可以縮短行程。','赤峰街 台北','walking'],['雙連站','沿心中山向北；落雨走地下街。','雙連站 台北','walking']],
+ [['國父紀念館站','中山搭紅線到台北車站，轉藍線往南港展覽館；BL17 5號出口。','國父紀念館站5號出口 台北','transit'],['松山文創園區','STAYREAL 展 11:00–20:00，12/7 最後一日。','松山文創園區 藝境空間','walking'],['誠品生活松菸','想坐低或者避雨，下一步入誠品。','誠品生活松菸','walking']]],
+ [[['忠孝新生站','由北門 G13 往新店／台電大樓，西門轉藍線往南港展覽館，BL14 1號出口。','忠孝新生站1號出口','transit'],['華山1914','由站口步行；Hello Kitty 快閃 11:00 開，免費，預約或現場排。','華山1914文化創意產業園區','walking'],['三創生活園區','由華山步行過去，模型、動漫同科技。','三創生活園區','walking'],['西門町','返忠孝新生搭藍線往頂埔／亞東醫院，西門6號出口。紅樓週一只睇外觀。','西門町徒步區','transit']],
+ [['國父紀念館站','北門搭綠線到西門，轉藍線往南港展覽館；BL17 5號出口。','國父紀念館站5號出口 台北','transit'],['松菸園區','STAYREAL 免費展 11:00 開，12/7 最後一日。','松山文創園區 藝境空間','walking'],['誠品生活松菸','落雨留室內逛書店同選物。','誠品生活松菸','walking'],['遠東 Garden City','由松菸步行過去；新商場，店舖按開幕進度。','台北大巨蛋 遠東 Garden City','walking']],
+ [['龍山寺站','北門搭綠線到西門，轉藍線往頂埔／亞東醫院；BL10 1號出口。','龍山寺站1號出口','transit'],['艋舺龍山寺','先睇廟宇，想坐低可以去附近食小食。','艋舺龍山寺','walking'],['剝皮寮外圍','週一唔預展館開放，睇外圍先。','剝皮寮歷史街區','walking'],['西門町','想少行可由龍山寺搭藍線一站到西門。','西門町徒步區','walking']]],
+];
+const stepKey='taipei-step-progress-v1';let stepState={};try{stepState=JSON.parse(localStorage.getItem(stepKey)||'{}')||{};}catch{}
+function stepCard(i,n){
+ const path=way[i][n],key=i+'-'+n, k=Math.min(path.length,Math.max(0,Number(stepState[key])||0)),done=k===path.length;
+ const [name,tip,dest,mode]=path[Math.min(k,path.length-1)];
+ const box=el('div','journey-card');box.setAttribute('aria-label','逐站模式');
+ const status=el('div','journey-status');status.append(el('span','pill',done?'✓ 呢條線已走完':'下一站'),el('span',null,k+' / '+path.length+' 站完成'));box.append(status);
+ const bar=el('progress');bar.max=path.length;bar.value=k;bar.setAttribute('aria-label','已完成站數');box.append(bar);
+ if(!done){box.append(el('h4',null,(k+1).toString().padStart(2,'0')+'　'+name),el('p',null,tip));}
+ const actions=el('div','actions');
+ function move(next){const previous=box.parentElement;stepState[key]=next;try{localStorage.setItem(stepKey,JSON.stringify(stepState));}catch{}if(previous){const updated=stepCard(i,n);box.replaceWith(updated);updated.tabIndex=-1;updated.focus({preventScroll:true});}}
+ if(!done){
+  let u=base+'dir/?api=1&destination='+encodeURIComponent(dest)+'&travelmode='+mode;
+  if(k>0 && !(i===2&&n===2&&k===3))u=directions(path[k-1][2],dest,mode);
+  actions.append(a((mode==='transit'?'規劃搭車':'步行導航')+' ↗',u,'appaction primary'),button('到咗 ✓',()=>move(k+1)));
+  if(k>0)actions.append(a('由我而家位置 ↗',base+'dir/?api=1&destination='+encodeURIComponent(dest)+'&travelmode='+mode));
+ }
+ if(k>0)actions.append(button('退返上一站',()=>move(k-1)));
+ box.append(actions);
+ const list=el('details');list.append(el('summary',null,'睇晒 '+path.length+' 站'));const ol=el('ol','journey-list');
+ path.forEach(([t,_,d],j)=>{const li=el('li',null,(j<k?'✓ ':'')+t);li.append(a('地圖 ↗',search(d),'appaction'));ol.append(li);});list.append(ol);box.append(list);return box;
+}
+const airportKey='taipei-airport-prefs';
+let prefs={};try{prefs=JSON.parse(localStorage.getItem(airportKey)||'{}')||{};}catch{}
+function remember(){try{localStorage.setItem(airportKey,JSON.stringify(prefs));}catch{}}
+function airportCard(back=false){
+ const kind=back?'return':'arrival',term=prefs[kind]===1?1:2;
+ const n=el('section','airport-card');n.setAttribute('aria-label',back?'返機場流程':'落機後第一步');n.append(el('p','subtle',back?'返程 · 先睇電子機票':'抵埗 · 跟指示行'),el('h2',null,back?'由市區返桃園機場':'落機後點去台北'));
+ const terminal=el('div','filters');[1,2].forEach(x=>{const b=button(x===1?'第一航廈 A12':'第二航廈 A13',()=>{prefs[kind]=x;remember();n.replaceWith(airportCard(back));},'');b.setAttribute('aria-pressed',String(term===x));terminal.append(b);});n.append(terminal,el('p','apptip','先核對電子機票航廈，撳啱嗰個再跟下面步驟。'));
+ const p=el('div','airport-steps');const label=term===1?'A12 第一航廈':'A13 第二航廈';
+ const route=back?[['到 A1 機捷站','搵紫色「機場捷運」標誌，唔係台鐵月台。'],['搭直達車往機場','上車前望月台電子牌：列車停 '+label+'。'],['到 '+label,'跟 Departures／出境 去航空公司櫃位。']]:[['過入境、攞行李','出到接機大堂後，跟 Airport MRT／機場捷運紫色標誌。'],['喺 '+label+' 上車','售票機買單程票或用悠遊卡；睇牌確認紫色直達車往 A1 台北車站。'],['到 A1 台北車站','拖住喼就跟 B1 計程車指示；畀司機睇住宿嘅中文地址。']];
+ route.forEach(([t,tip],i)=>{const row=el('div','airport-line');row.append(el('span','airport-num',String(i+1)));const text=el('div');text.append(el('strong',null,t),el('p',null,tip));row.append(text);p.append(row);});n.append(p);
+ if(back){const la=el('label','airport-time','輸入機票起飛時間');const timeInput=el('input');timeInput.type='time';timeInput.value=prefs.departure||'';la.append(timeInput);const out=el('p','airport-calc');out.setAttribute('aria-live','polite');
+ const fmt=m=>String(Math.floor(((m+1440)%1440)/60)).padStart(2,'0')+':'+String((m+1440)%60).padStart(2,'0');
+ function calc(){const [h,m]=timeInput.value.split(':').map(Number);const total=h*60+m;if(!timeInput.value||!Number.isFinite(total)){out.textContent='未輸入：建議起飛前約 4 小時由市區離開。';return;}
+  const x=(d)=>(total-d<0?'前一晚 ':'')+fmt(total-d);
+  out.textContent='建議 '+x(240)+' 由市區出發；如合資格用 A1 預辦登機，'+x(180)+' 前辦妥。實際航空公司截櫃以機票為準。';}
+ timeInput.addEventListener('input',()=>{prefs.departure=timeInput.value;remember();calc();});n.append(la,out);calc();}
+ const fallback=el('details');fallback.append(el('summary',null,back?'直達車未到／行李點處理？':'錯過直達車／夜到點算？'),el('p',null,back?'等車時間令你趕唔切：先到 A1 的士站問直接去你航廈。A1 預辦登機唔係必須；趕時間或唔合資格，直接去機場交行李。':'睇電子牌。普通車亦可往 A1，只係停站多啲；鐵路收車就問抵台大堂服務櫃位指去官方的士排隊處。'));n.append(fallback);
+ const links=el('div','actions');let timetable=back?'timetable-A1':('dep-A'+(term===1?'12':'13'));
+ links.append(a('A1 位置 ↗',search('桃園機捷 A1 台北車站'),'appaction primary'),a('官方班次 ↗','https://www.tymetro.com.tw/tymetro-new/tw/_pages/travel-guide/'+timetable));n.append(el('p','apptip','直達車約 35–39 分鐘 · NT$160／人 · 等車另計'),links);return n;
+}
+days[0].insertBefore(airportCard(),find('.feature',days[0])||find('.route-picker-box',days[0]));
+days[3].insertBefore(airportCard(true),find('ol',days[3]));
 function preview(i,announce){
  const key=find('[aria-pressed=true]',slot[i])?.dataset.option;if(!key)return;
  const n=Number(key.slice(-1));const [tag,display,area]=pickMeta[i][n];const top=find('.route-preview',days[i]);
- top.replaceChildren(el('p','subtle',(announce?'已切換去 ':'目前行程 · ')+['A','B','C'][n]+'  /  '+tag),el('h3',null,display),chips(flow[i][n]));
+ top.replaceChildren(el('p','subtle',(announce?'已切換去 ':'目前行程 · ')+['A','B','C'][n]+'  /  '+tag),el('h3',null,display));
  const links=el('div','actions');links.append(button('睇附近美食',()=>applyBranchLink('food',area)),button('睇同區逛街點',()=>applyBranchLink('browse',area)));
  const p=find('[data-panel="'+key+'"]',slot[i]);
  if(p){const map=find('a[href*="google.com/maps"]',p);if(map)links.append(a('路線地圖 ↗',map.href,'appaction primary'));}
- top.append(links);
+ top.append(stepCard(i,n),links);
 }
 slot.forEach((g,i)=>{g.addEventListener('click',e=>{if(e.target.closest('[data-option]'))preview(i,true);});preview(i,false);});
 
