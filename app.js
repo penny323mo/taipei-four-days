@@ -10,7 +10,7 @@ function a(label,href,cls='appaction'){const n=el('a',cls,label);n.href=href;if(
 function button(label,fn,cls='appaction'){const b=el('button',cls,label);b.type='button';b.addEventListener('click',fn);return b;}
 const app=find('#content');const hero=find('#oldhero');const priorNav=find('.nav');
 const screens={};
-for(const [id,label] of [['trip','行程'],['map','地圖'],['food','美食'],['gifts','手信'],['plan','已儲存']]){
+for(const [id,label] of [['trip','行程'],['map','地圖'],['food','美食'],['browse','逛街'],['gifts','手信'],['plan','已儲存']]){
   const s=el('section','appscreen');s.id='view-'+id;s.setAttribute('aria-label',label);screens[id]=s;
 }
 const originalFood=find('#food');const gifts=find('#gifts');
@@ -22,10 +22,10 @@ const strip=el('div','daystrip');strip.setAttribute('aria-label','選擇日期')
 const cover=el('div','apphero');const img=el('img');img.src='./sky.jpg';img.alt='台北信義天際線實景';
 const ht=el('div','herotext');ht.append(el('small',null,'TAIPEI  •  05–08 DEC'),el('h1',null,'台北四日'),el('p',null,'今日點去、去邊食，一撳就睇到。'));cover.append(img,ht);
 const appbar=el('header','appbar');const brand=el('div');brand.append(el('small',null,'TRIP POCKET'),el('br'),el('strong',null,'台北旅行手帳'));appbar.append(brand,el('span','appbadge','2026 · 12/05–08'));
-const icons={trip:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 5h4"/>',map:'<path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15"/>',food:'<path d="M4 3v5a3 3 0 0 0 6 0V3m-3 0v18m13-2V3c-3 1-5 4-5 8h5"/>',gifts:'<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8h14v-8m-7-4v12m0-12C6 8 5 5 7 4c2-1 4 1 5 4 1-3 3-5 5-4 2 1 1 4-5 4"/>',plan:'<path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/>'};
+const icons={trip:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 5h4"/>',map:'<path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15"/>',food:'<path d="M4 3v5a3 3 0 0 0 6 0V3m-3 0v18m13-2V3c-3 1-5 4-5 8h5"/>',browse:'<path d="M3 10h18l-2-6H5zM5 10v10h14V10m-9 10v-6h4v6"/>',gifts:'<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8h14v-8m-7-4v12m0-12C6 8 5 5 7 4c2-1 4 1 5 4 1-3 3-5 5-4 2 1 1 4-5 4"/>',plan:'<path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/>'};
 const nav=el('nav','bottomnav');nav.setAttribute('aria-label','App 主頁籤');
 const tabs={};
-for(const [id,label] of [['trip','行程'],['map','地圖'],['food','美食'],['gifts','手信'],['plan','已儲存']]){
+for(const [id,label] of [['trip','行程'],['map','地圖'],['food','美食'],['browse','逛街'],['gifts','手信'],['plan','已儲存']]){
  const x=a(label,'#'+id,'');x.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+icons[id]+'</svg><span>'+label+'</span>';nav.append(x);tabs[id]=x;
 }
 hero.hidden=true;priorNav.hidden=true;app.before(appbar);app.replaceChildren(...Object.values(screens));document.body.append(nav);
@@ -33,7 +33,7 @@ screens.trip.append(cover,strip,...days);
 screens.gifts.append(gifts);screens.plan.append(plan);
 const detail=el('details');detail.append(el('summary',null,'出門備忘、離線同相片來源'),notes,photos);screens.plan.append(detail);
 const dayButtons=days.map((_,i)=>{const b=button('',()=>{if(location.hash!=='#day'+(i+1)) location.hash='day'+(i+1);},'');b.append(el('b',null,'12/'+['05','06','07','08'][i]),el('span',null,dayLabels[i]));strip.append(b);return b;});
-const picker=slot.map((g,i)=>{const shell=el('div','route-picker-box');const title=el('p','subtle','同一時段 · 3 揀 1');shell.append(title,g);const line=find('.live-route-card',days[i]);days[i].insertBefore(shell,find('ol',days[i]));return shell;});
+const picker=slot.map((g,i)=>{const shell=el('div','route-picker-box');const title=el('p','subtle','同一時段 · 3 揀 1');const pv=el('div','route-preview');pv.setAttribute('aria-live','polite');shell.append(title,g,pv);const line=find('.live-route-card',days[i]);days[i].insertBefore(shell,find('.feature',days[i])||find('ol',days[i]));return shell;});
 const flow=[
  [[['walk','永樂市場','步行'],['walk','迪化街','老街'],['walk','寧夏夜市','晚餐']],[['red','中山','R11／G14 · 1號出口'],['walk','誠品南西','由站口步行'],['walk','赤峰街','小店'],['walk','心中山','散步']],[['red','台北101／世貿','R03 · 4號出口'],['walk','101 B1','入商場'],['walk','香堤大道','經微風南山、威秀']]],
  [[['red','中山上車','R11 · 往象山'],['red','101／世貿落車','R03 · 4號出口'],['walk','101 B1','小籠包／手信'],['walk','香堤大道','經微風南山、威秀']],[['walk','誠品南西','中山 1號出口'],['walk','赤峰街','小店'],['walk','雙連','地面或地下街']],[['red','中山上車','R11 · 往象山'],['transfer','台北車站轉藍線','BL12 · 往南港展覽館'],['blue','國父紀念館落車','BL17 · 5號出口'],['walk','松菸園區','再行去誠品']]],
@@ -113,9 +113,138 @@ function renderMap(focus=false){const subset=rows.filter(r=>mapFilter==='全部'
 function route(){let h=location.hash.slice(1);let id='trip',day=lastDay;if(/^day[1-4]$/.test(h)){day=Number(h.slice(-1))-1;}else if(h==='myplan'||h==='photo-notes')id='plan';else if(/^map-/.test(h)){id='map';currentSpot=h.slice(4);}else if(Object.hasOwn(screens,h))id=h;else if(/^choose-[012]$/.test(h))day=Number(h.slice(-1));
  for(const [k,s] of Object.entries(screens)){s.hidden=k!==id;if(k===id)tabs[k].setAttribute('aria-current','page');else tabs[k].removeAttribute('aria-current');}
  if(id==='trip'){lastDay=day;days.forEach((d,i)=>{d.hidden=i!==day;dayButtons[i].setAttribute('aria-pressed',String(i===day));});cover.hidden=day!==0;}
+ if(dirSettings[id])dirSettings[id].render();if(id==='plan')refreshSaved();
  if(id==='map') requestAnimationFrame(()=>renderMap(/^map-/.test(h)));
  if(currentView!==id||/^day/.test(h))window.scrollTo(0,0);currentView=id;
 }
-renderFood();route();window.addEventListener('hashchange',route);
+const booking={
+ rice:['現場排隊外帶；唔係餐廳訂座','0225592888'],
+ oyster:['現場排隊；未見官方訂位入口','0225580198'],
+ noodle:['現場排隊；未見官方訂位入口','0225577087'],
+ beef:['現場用餐；未見官方網上訂位','0223313588'],
+ dtf:['101 店現場取號候位，唔好將電話當作有位','0281017799']
+};
+// 名、區、菜系、地址、推薦、到店方式、電話、官方或指南、訂位入口
+const extraFood=[
+ ['阜杭豆漿','華山','早餐','忠孝東路一段108號2樓 華山市場','厚燒餅夾蛋、鹹豆漿；善導寺站5號出口','現場排隊，週一唔作首選','0223922175','https://supertaste.tvbs.com.tw/food/357765'],
+ ['金春發牛肉天水路總店','大稻埕','麵飯','天水路20號','咖喱炒牛肉麵、清燉牛肉湯；想坐低食可揀','網上未確認訂位，先致電問','0225589835','https://news.ustv.com.tw/food/shop/2528'],
+ ['劉芋仔蛋黃芋餅','寧夏','夜市小食','寧夏路夜市091攤','蛋黃芋餅、香酥芋丸；售完就轉食其他攤','現場排隊外帶','0920091595','https://guide.michelin.com/tw/zh_TW/region/zhu-xia-ye-shi-_3903909/restaurants'],
+ ['方家雞肉飯','寧夏','夜市小食','寧夏路夜市060攤','雞肉飯配小菜；適合分食','夜市現場；未核實有訂位','','https://www.travel.taipei/zh-tw/attraction/details/1560'],
+ ['欣葉台菜南西店','中山','台菜','南京西路12號8樓 新光三越南西一館','煎豬肝、菜脯蛋；中山站附近聚餐','線上訂位／電話','0225236757','https://www.shinyeh.com.tw/content/zh/info/Contact.aspx','https://rsv.skm.com.tw/groups/skm-nanxi/companies/-Ksq_zKmqbP-1vmdhETc%3Ainline-live-shinyeh/restaurants/-KzRbeg2Cab2Cfwd7KV0/booking'],
+ ['祥和蔬食鎮江店','華山','川式蔬食','鎮江街1巷1號','宮保素雞丁、三杯菇；善導寺附近','官方線上或電話訂位','0223570377','https://www.serenity.com.tw/pages/zhenjiang','https://www.serenity.com.tw/blogs/media/137318'],
+ ['合掌村 華山店','華山','日式','忠孝東路一段108號1樓 華山市場','握壽司、生魚片丼；善導寺旁','以現場為主；電話可問取餐，不當作可訂座','0976181829','https://ifoodie.tw/restaurant/59bac4a32756dd5b884cfc1d'],
+ ['阿宗麵線 西門店','西門','街頭小食','峨眉街8之1號','大腸麵線；快食一碗，唔啱想坐耐啲','現場排隊，不用訂位','0223888808','https://www.muzikhotel.com.tw/foods-detail.php?Key=3'],
+ ['天天利美食坊','西門','麵飯','漢中街32巷1號','滷肉飯加半熟蛋、蚵仔煎','現場排隊；冇核實網上訂位','0223756299','https://supertaste.tvbs.com.tw/food/346543'],
+ ['蜂大咖啡','西門','西式／咖啡','成都路42號','老咖啡室；想歇腳飲咖啡可揀','未核實可訂位，可先致電','0223316110','https://www.travel.taipei/file/34471/#page=53'],
+ ['丰禾台味風格料理 台北南京東店','中山','台菜','南京東路二段146號2樓','芋頭排骨、台式家常菜；松江南京一帶','官網有訂位入口，亦可致電','0225076808','https://www.veggtable.com/store.php','https://www.veggtable.com/store.php'],
+ ['The Chapter Café 誠品行旅','松菸','西式／咖啡','菸廠路98號1樓','早餐、下午茶同主食；行完展覽可以坐低','TableCheck 訂位；6 位以上先聯絡餐廳','0266262880','https://meet.eslite.com/tw/tc/catering/201803230002','https://www.tablecheck.com/zh-TW/the-chapter-cafe-eslite-hotel/reserve/landing'],
+ ['eslite café 誠品生活松菸','松菸','西式／咖啡','菸廠路88號 誠品生活松菸','逛書店中途飲咖啡，落雨方便','官網未核實可訂位，電話問門市','0266365888','https://www.eslitehotel.com/eslite_cafe/'],
+ ['興波咖啡 華山旗艦店','華山','西式／咖啡','忠孝東路二段27號','咖啡同甜點；想坐低前先問現場','預約方式未確認；出發前睇門市資料','0233221888','https://simplekaffa.com/journal/Simple-Kaffa-Flagship'],
+ ['隨意鳥地方101觀景餐廳','信義','西式／咖啡','信義路五段7號85樓','義大利料理、景觀座；想睇景需提早問窗位','官方線上／電話，窗位不保證','0281010016','https://www.dt101.com.tw/','https://www.dt101.com.tw/pages/reservation-area'],
+ ['台北晶華酒店 栢麗廳','中山','自助餐','中山北路二段39巷3號1樓','多國菜自助餐，適合口味唔一樣','酒店網站／電話，先核對餐期及價格','0277017711','https://www.regenttaipei.com/','https://inline.app/booking/-LXWqYF_gnT3pcl4GtZm%3Ainline-live-2a466/-LXWqYcxcDUEQ3edmULz?language=zh'],
+];
+// 名、區、類型、地址、買甚麼／玩法、官方或場地方
+const giftDir=[
+ ['微熱山丘 台北101店','信義','鳳梨酥','市府路45號B1','土鳳梨酸香、10 入官網 NT$550；庫存睇門市','https://www.sunnyhills.com.tw/'],
+ ['六月初一 迪化店','大稻埕','蛋捲','迪化街一段1號','8結蛋捲；易分送，放行李頂防壓','https://www.june1.com.tw/'],
+ ['林茂森茶行','大稻埕','茶與乾貨','重慶北路二段195號之3','試聞烏龍茶；買真空包方便帶走','https://www.linmaosen.com/'],
+ ['佳德 蔥軋餅','松山','傳統糕點','南京東路五段88號 佳德糕餅','想買鹹甜點心，可同鳳梨酥一站買齊','https://www.chiate88.com.tw/console/'],
+ ['李亭香','大稻埕','傳統糕點','迪化街一段309號','平西餅；問清保存日數同口味','https://smiletaiwan.cw.com.tw/article/8924'],
+ ['滋養製菓','大稻埕','傳統糕點','迪化街一段247號','最中、銅鑼燒；新鮮大福先問保存及攜帶方式','https://smiletaiwan.cw.com.tw/article/8924'],
+ ['台北犁記','中山','傳統糕點','長安東路二段67號','綠豆椪、太陽餅；問單件或禮盒','https://taipeileechi.com.tw/'],
+ ['佳德糕餅','松山','鳳梨酥','南京東路五段88號','原味鳳梨酥、蔥軋餅；想少排隊可先問庫存','https://www.chiate88.com.tw/console/'],
+ ['糖村 台北101店','信義','糖果','市府路45號B1','法式牛軋糖；辦公室分食可揀袋裝','https://www.sugar.com.tw/pages/taipei-101-store'],
+];
+const strollDir=[
+ ['迪化街南段・永樂市場','大稻埕','老街','迪化街一段21號','布料、乾貨、茶葉；傍晚店舖開始收','https://www.travel.taipei/'],
+ ['大稻埕碼頭','大稻埕','戶外','環河北路一段5號水門','睇河景日落，天雨轉返迪化街','https://www.travel.taipei/'],
+ ['赤峰街・心中山','中山','老街','中山站 R11／G14 1號出口','獨立選物、咖啡同街拍；近雙連','https://www.travel.taipei/zh-tw/attraction/details/1588'],
+ ['誠品生活南西','中山','商場','南京西路14號','書店、選物、美食；落雨首選','https://meet.eslite.com/store/201808020001'],
+ ['寧夏夜市','寧夏','夜市','寧夏路南京西路至民生西路','夜晚食小食，唔使每檔都排','https://www.travel.taipei/zh-tw/attraction/details/1560'],
+ ['台北101購物中心','信義','商場','市府路45號','B1 手信同美食；唔上觀景台都行到','https://www.taipei-101.com.tw/'],
+ ['信義香堤大道・歐洲聖誕市集','信義','限定活動','松壽路與松高路一帶','旅行期間週日 12/6 係市集最後一日','https://www.aft.tw/european-winter-festival/'],
+ ['華山1914','華山','文創','八德路一段1號','展覽同選物；中5B館有 Hello Kitty 快閃','https://www.huashan1914.com/'],
+ ['三創生活園區','華山','商場','市民大道三段2號','科技、模型、動漫；由華山步行過去','https://www.syntrend.com.tw/'],
+ ['松山文創園區','松菸','文創','光復南路133號','園區實景、誠品；STAYREAL 12/7 最尾一日','https://www.songshanculturalpark.org/'],
+ ['誠品生活松菸','松菸','商場','菸廠路88號','設計選物、書店、咖啡；天雨備案','https://meet.eslite.com/'],
+ ['遠東 Garden City 大巨蛋','松菸','商場','忠孝東路四段515號','新商場，可同松菸拼一條雨天路線；店舖按開幕進度','https://www.feg.com.tw/tw/news/news_detail.aspx?id=13401'],
+ ['西門町・紅樓','西門','老街','成都路10號','潮店同街食；紅樓週一睇外觀','https://www.redhouse.taipei/'],
+ ['龍山寺・剝皮寮外圍','西門','老街','龍山寺站 BL10 1號出口','廟宇同舊城街景；週一唔預展館開','https://www.travel.taipei/en/attraction/details/487/'],
+];
+const pickMeta=[
+ [['少轉車','老街＋夜市','大稻埕'],['小店多','中山選物＋咖啡','中山'],['早一日睇燈','101＋節日市集','信義']],
+ [['限期活動','101＋歐洲聖誕市集','信義'],['少走路','中山選物＋地下街','中山'],['睇展','松菸展覽＋誠品','松菸']],
+ [['文創＋潮店','華山＋西門町','華山'],['室內選物','松菸＋誠品＋大巨蛋','松菸'],['舊城散步','龍山寺＋剝皮寮＋西門','西門']],
+];
+
+const cats={rice:'早餐',oyster:'夜市小食',noodle:'麵飯',beef:'麵飯',dtf:'江浙點心'};
+const candidates=[...rows.map(r=>({name:r.name,area:r.area,cat:cats[r.id],street:r.street,desc:r.dish+'｜'+pinNote(r)+'｜'+r.hours,mode:booking[r.id][0],tel:booking[r.id][1],source:r.source,pin:r.id,photo:r})),...extraFood.map(([name,area,cat,street,desc,mode,tel,source,reserve])=>({name,area,cat,street,desc,mode,tel,source,reserve}))];
+const transform=(entries)=>entries.map(([name,area,cat,street,desc,source])=>({name,area,cat,street,desc,source}));
+let bookmarked={};const favKey='taipei-directory-favs-v1';
+try{bookmarked=JSON.parse(localStorage.getItem(favKey)||'{}')||{};}catch{}
+const sbox=el('div','appscreen-list');const favEmpty=el('p','apptip','餐廳、手信同逛街點都可以撳「收藏」，之後喺呢度搵返。');
+screens.plan.append(title('SAVED PLACES','我收藏嘅地點','餐廳・手信・逛街'),sbox);
+const dirSettings={};
+function call(r){if(!r.tel)return null;return a('致電 '+r.tel,'tel:+886'+r.tel.replace(/^0/,''));}
+function cardFor(r,kind,mini=false){
+ const card=el('article','poi-card');const body=el('div','poi-body');const p=el('div','pills');p.append(el('span','pill',r.area),el('span','pill',r.cat));
+ body.append(p,el('h2',null,r.name),el('p','geo-label',r.street),el('p',null,r.desc));
+ if(r.mode){const status=el('p','booking-note');status.append(el('strong',null,'訂位 '),document.createTextNode(r.mode));body.append(status);}
+ const quick=el('div','actions');quick.append(a('Google Maps ↗',search('台北 '+r.name+' '+r.street),'appaction primary'));
+ if(r.pin)quick.append(button('★ App 地圖',()=>openMap(r.pin)));
+ if(r.reserve)quick.append(a('網上訂位 ↗',r.reserve,'appaction'));
+ const tel=call(r);if(tel)quick.append(tel);
+ if(r.source)quick.append(a('店舖／官方資料 ↗',r.source));
+ const key=kind+':'+r.name;
+ const fav=button(bookmarked[key]?'★ 已收藏':'☆ 收藏',()=>{
+  if(bookmarked[key])delete bookmarked[key];else bookmarked[key]={kind,name:r.name};
+  try{localStorage.setItem(favKey,JSON.stringify(bookmarked));}catch{}
+  refreshSaved();
+  fav.textContent=bookmarked[key]?'★ 已收藏':'☆ 收藏';fav.setAttribute('aria-pressed',String(Boolean(bookmarked[key])));
+ });
+ fav.setAttribute('aria-pressed',String(Boolean(bookmarked[key])));quick.append(fav);body.append(quick);
+ if(r.photo&&!mini){const f=el('figure');const im=el('img');im.src=r.photo.image;im.loading='lazy';im.alt=r.photo.photo.split(' · ')[0];im.addEventListener('error',()=>{im.hidden=true;});const cap=el('figcaption','photo-credit');
+  cap.append(a(r.photo.photo,r.photo.photoLink,''));const m=r.photo.photo.match(/CC BY(-SA)? ([\d.]+)/);if(m)cap.append(document.createTextNode(' · '),a('授權','https://creativecommons.org/licenses/'+(m[1]?'by-sa':'by')+'/'+m[2]+'/',''));f.append(im,cap);card.append(f);
+ }
+ card.append(body);return card;
+}
+const db={food:candidates,gifts:transform(giftDir),browse:transform(strollDir)};
+function refreshSaved(){
+ sbox.replaceChildren();for(const [kind,entries] of Object.entries(db))for(const r of entries){if(bookmarked[kind+':'+r.name])sbox.append(cardFor(r,kind,true));}
+ if(!sbox.childElementCount)sbox.append(favEmpty);
+}
+function initDir(kind,name,en,sub){
+ const screen=screens[kind], entries=db[kind];const old=[...screen.children];screen.replaceChildren(title(en,name,sub));
+ const controls=el('div','dir-controls');const q=el('input','dirsearch');q.type='search';q.placeholder='搜尋店名、區域或招牌';q.setAttribute('aria-label','搜尋'+name);
+ const district=el('select','dirselect');district.setAttribute('aria-label','按區域篩選');
+ const category=el('select','dirselect');category.setAttribute('aria-label','按類型篩選');
+ for(const [sel,field,label] of [[district,'area','所有區域'],[category,'cat','所有類型']]){
+  const o=el('option',null,label);o.value='';sel.append(o);
+  [...new Set(entries.map(r=>r[field]))].forEach(n=>{const opt=el('option',null,n);opt.value=n;sel.append(opt);});
+ }
+ const count=el('p','apptip');count.setAttribute('role','status');const list=el('div','appscreen-list');
+ controls.append(q,district,category);screen.append(controls,count,list);
+ function render(){const keyword=q.value.trim().toLowerCase();const results=entries.filter(r=>(!district.value||r.area===district.value)&&(!category.value||r.cat===category.value)&&Object.values(r).filter(x=>typeof x==='string').join(' ').toLowerCase().includes(keyword));count.textContent=results.length+' / '+entries.length+' 個選擇';list.replaceChildren(...results.map(r=>cardFor(r,kind)));if(!results.length)list.append(el('p','apptip','冇符合嘅地點，試吓清除篩選。'));}
+ q.addEventListener('input',render);district.addEventListener('change',render);category.addEventListener('change',render);
+ if(kind==='gifts'){const d=el('details');d.append(el('summary',null,'打開已買打勾清單'),...old);screen.append(d);}
+ dirSettings[kind]={viaArea:(area)=>{district.value=[...district.options].some(o=>o.value===area)?area:'';category.value='';q.value='';render();},render};render();
+}
+initDir('food','美食目錄','TAIPEI / FOOD','可以用區域、菜系同關鍵字搵。冇核實嘅訂位方式唔當作可以訂。');
+initDir('gifts','台北手信','TAIPEI / GIFTS','分區比較糕餅、茶、糖果同蛋捲。庫存以門市為準。');
+initDir('browse','逛街熱點','TAIPEI / EXPLORE','老街、夜市、室內商場、文創同限定活動。');
+refreshSaved();
+function applyBranchLink(kind,area){dirSettings[kind]?.viaArea(area);if(location.hash!=='#'+kind)location.hash=kind;}
+function preview(i,announce){
+ const key=find('[aria-pressed=true]',slot[i])?.dataset.option;if(!key)return;
+ const n=Number(key.slice(-1));const [tag,display,area]=pickMeta[i][n];const top=find('.route-preview',days[i]);
+ top.replaceChildren(el('p','subtle',(announce?'已切換去 ':'目前行程 · ')+['A','B','C'][n]+'  /  '+tag),el('h3',null,display),chips(flow[i][n]));
+ const links=el('div','actions');links.append(button('睇附近美食',()=>applyBranchLink('food',area)),button('睇同區逛街點',()=>applyBranchLink('browse',area)));
+ const p=find('[data-panel="'+key+'"]',slot[i]);
+ if(p){const map=find('a[href*="google.com/maps"]',p);if(map)links.append(a('路線地圖 ↗',map.href,'appaction primary'));}
+ top.append(links);
+}
+slot.forEach((g,i)=>{g.addEventListener('click',e=>{if(e.target.closest('[data-option]'))preview(i,true);});preview(i,false);});
+
+route();window.addEventListener('hashchange',route);
 window.addEventListener('leaflet-ready',()=>{if(currentView==='map')renderMap(location.hash.startsWith('#map-'));});
 })();
