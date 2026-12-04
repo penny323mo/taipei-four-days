@@ -32,3 +32,34 @@ html{scroll-padding-bottom:calc(var(--nav-content) + var(--nav-safe) + 14px)}
 }
 @media(max-width:360px){:root{--page-edge:9px}.appbar .appbadge{letter-spacing:0}.tile-name{font-size:.72rem}.route-preview .actions{gap:.22rem}.route-preview .appaction{font-size:.7rem;padding-inline:6px}}
 @media(orientation:landscape) and (max-height:500px){.bottomnav{border-radius:12px 12px 0 0}.bottomnav a{min-height:44px}}
+/* Foldable layouts use the live browser rectangle. No screen-model sniffing. */
+@media(min-width:700px) and (min-height:501px){
+ body{--page-edge:20px}
+ .appbar,#content.wrap{width:min(100% - 40px,920px)}
+ .appscreen{max-width:920px}
+ .route-preview{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:7px 10px;padding:9px}
+ .route-preview .scene-hero{grid-column:1;grid-row:1/4;min-height:230px}
+ .route-preview .chosen-caption{grid-column:2;margin-bottom:0}
+ .route-preview .journey-card{grid-column:2;margin:0}
+ .route-preview>.actions{grid-column:2;margin:0}
+ .dir-controls{grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr)}
+ .dirsearch{grid-column:auto}
+}
+@media(orientation:landscape) and (max-height:500px) and (min-width:580px){
+ :root{--rail:calc(70px + env(safe-area-inset-left,0px))}
+ body{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 12px)}
+ html{scroll-padding-bottom:12px}
+ #content.wrap,.appbar{width:min(calc(100% - var(--rail) - max(12px,env(safe-area-inset-right,0px)) - 12px),900px);margin-left:max(calc(var(--rail) + 12px),calc((100% + var(--rail) - 900px)/2));margin-right:auto}
+ .appbar{padding-inline:0}
+ .bottomnav{left:0;right:auto;top:0;bottom:0;max-height:none;width:var(--rail);margin:0;grid-template-columns:1fr;grid-template-rows:repeat(6,minmax(44px,1fr));padding:calc(4px + env(safe-area-inset-top,0px)) 4px calc(4px + env(safe-area-inset-bottom,0px)) calc(4px + env(safe-area-inset-left,0px));gap:0;border-radius:0 12px 12px 0}
+ .bottomnav a{min-height:44px;font-size:.64rem;gap:0}
+ .bottomnav svg{width:17px;height:17px}
+ .route-picker-box .choice-tabs button{height:56px}
+ .route-preview{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:6px 8px;padding:7px}
+ .route-preview .scene-hero{grid-column:1;grid-row:1/4;min-height:152px}
+ .route-preview .chosen-caption{grid-column:2;margin:0}
+ .route-preview .journey-card{grid-column:2;margin:0}
+ .route-preview>.actions{grid-column:2;margin:0}
+ .geomap{height:clamp(195px,65svh,320px)}
+}
+@media(orientation:landscape) and (max-height:320px) and (min-width:580px){.bottomnav{overflow:auto;grid-template-rows:repeat(6,44px)}}

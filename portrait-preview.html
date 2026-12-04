@@ -1,6 +1,6 @@
-<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>旅遊 App 直屏尺寸檢查</title>
-<style>html{color-scheme:light}body{margin:0;background:#26344f;color:white;font:15px system-ui}header{padding:10px;text-align:center}button{padding:8px;margin:0 5px;background:#fce5b0;color:#223;border:0;border-radius:6px;cursor:pointer}iframe{display:block;border:0;margin:auto;border-radius:16px;background:white;box-shadow:0 0 0 3px #131c2e}p{margin:6px}</style>
-<header><b>iPhone 直屏版面預覽（瀏覽器模擬，非真機）</b><p>CSS 尺寸
-<button type="button" data-w="375" data-h="667">375 × 667</button><button type="button" data-w="390" data-h="844">390 × 844</button><button type="button" data-w="430" data-h="932">430 × 932</button></p></header>
-<iframe title="台北旅行 App" src="./index.html?v=9#day2" width="390" height="844"></iframe>
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>折疊屏旅遊 App 尺寸預覽</title>
+<style>html{color-scheme:light}body{margin:0;background:#26344f;color:white;font:15px system-ui}header{padding:10px;text-align:center}button{padding:8px;margin:3px;background:#fce5b0;color:#223;border:0;border-radius:6px;cursor:pointer}iframe{display:block;border:0;margin:auto;border-radius:14px;background:white;box-shadow:0 0 0 3px #131c2e}p{margin:5px}</style>
+<header><b>折疊屏四種模式（CSS 尺寸模擬，非手機真機規格）</b><p>
+<button type="button" data-w="360" data-h="760">外屏直 360×760</button><button type="button" data-w="760" data-h="360">外屏橫 760×360</button><button type="button" data-w="740" data-h="840">內屏直 740×840</button><button type="button" data-w="840" data-h="740">內屏橫 840×740</button><button type="button" data-w="320" data-h="640">極窄 320×640</button></p></header>
+<iframe title="台北旅行 App" src="./index.html?v=10#day2" width="360" height="760"></iframe>
 <script>const f=document.querySelector('iframe');document.querySelectorAll('button').forEach(b=>b.onclick=()=>{f.width=b.dataset.w;f.height=b.dataset.h;});</script></html>
