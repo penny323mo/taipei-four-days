@@ -21,7 +21,7 @@ const dayLabels=['抵埗','逛街','文創','返程'];
 const strip=el('div','daystrip');strip.setAttribute('aria-label','選擇日期');
 const cover=el('div','apphero');const img=el('img');img.src='./sky.jpg';img.alt='台北信義天際線實景';
 const ht=el('div','herotext');ht.append(el('small',null,'TAIPEI  •  05–08 DEC'),el('h1',null,'台北四日'),el('p',null,'今日點去、去邊食，一撳就睇到。'));cover.append(img,ht);
-const appbar=el('header','appbar');const brand=el('div');brand.append(el('small',null,'TRIP POCKET'),el('br'),el('strong',null,'台北旅行手帳'));appbar.append(brand,el('span','appbadge','2026 · 12/05–08'));
+const appbar=el('header','appbar');const brand=el('div');brand.className='appbrand';const monogram=el('span','brand-mark','北');monogram.setAttribute('aria-hidden','true');brand.append(monogram,el('strong',null,'台北旅行手帳'));appbar.append(brand,el('span','appbadge','12.05 – 12.08'));
 const icons={trip:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 5h4"/>',map:'<path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15"/>',food:'<path d="M4 3v5a3 3 0 0 0 6 0V3m-3 0v18m13-2V3c-3 1-5 4-5 8h5"/>',browse:'<path d="M3 10h18l-2-6H5zM5 10v10h14V10m-9 10v-6h4v6"/>',gifts:'<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8h14v-8m-7-4v12m0-12C6 8 5 5 7 4c2-1 4 1 5 4 1-3 3-5 5-4 2 1 1 4-5 4"/>',plan:'<path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/>'};
 const nav=el('nav','bottomnav');nav.setAttribute('aria-label','App 主頁籤');
 const tabs={};
@@ -47,8 +47,8 @@ if(window.top!==window.self){
  }
 }
 
-const dayButtons=days.map((_,i)=>{const b=button('',()=>{if(location.hash!=='#day'+(i+1)) location.hash='day'+(i+1);},'');b.append(el('b',null,'12/'+['05','06','07','08'][i]),el('span',null,dayLabels[i]));strip.append(b);return b;});
-const picker=slot.map((g,i)=>{const shell=el('div','route-picker-box');const title=el('p','subtle','揀一種玩法');const pv=el('div','route-preview');pv.setAttribute('aria-live','polite');shell.append(title,g,pv);const line=find('.live-route-card',days[i]);days[i].insertBefore(shell,find('.feature',days[i])||find('ol',days[i]));return shell;});
+const dayButtons=days.map((_,i)=>{const b=button('',()=>{if(location.hash!=='#day'+(i+1)) location.hash='day'+(i+1);},'');b.append(el('b',null,['六 05','日 06','一 07','二 08'][i]),el('span',null,dayLabels[i]));strip.append(b);return b;});
+const picker=slot.map((g,i)=>{const shell=el('div','route-picker-box');const title=el('p','subtle','同時段，想點玩？');const pv=el('div','route-preview');pv.setAttribute('aria-live','polite');shell.append(title,g,pv);const line=find('.live-route-card',days[i]);days[i].insertBefore(shell,find('.feature',days[i])||find('ol',days[i]));return shell;});
 const flow=[
  [[['walk','永樂市場','步行'],['walk','迪化街','老街'],['walk','寧夏夜市','晚餐']],[['red','中山','R11／G14 · 1號出口'],['walk','誠品南西','由站口步行'],['walk','赤峰街','小店'],['walk','心中山','散步']],[['red','台北101／世貿','R03 · 4號出口'],['walk','101 B1','入商場'],['walk','香堤大道','經微風南山、威秀']]],
  [[['red','中山上車','R11 · 往象山'],['red','101／世貿落車','R03 · 4號出口'],['walk','101 B1','小籠包／手信'],['walk','香堤大道','經微風南山、威秀']],[['walk','誠品南西','中山 1號出口'],['walk','赤峰街','小店'],['walk','雙連','地面或地下街']],[['red','中山上車','R11 · 往象山'],['transfer','台北車站轉藍線','BL12 · 往南港展覽館'],['blue','國父紀念館落車','BL17 · 5號出口'],['walk','松菸園區','再行去誠品']]],
@@ -268,20 +268,20 @@ function stepCard(i,n){
  const path=way[i][n],key=i+'-'+n, k=Math.min(path.length,Math.max(0,Number(stepState[key])||0)),done=k===path.length;
  const [name,tip,dest,mode]=path[Math.min(k,path.length-1)];
  const box=el('div','journey-card');box.setAttribute('aria-label','逐站模式');
- const status=el('div','journey-status');status.append(el('span','pill',done?'✓ 呢條線已走完':'下一站'),el('span',null,k+' / '+path.length+' 站完成'));box.append(status);
+ const status=el('div','journey-status');status.append(el('span','pill',done?'行程已走完':'下一站　'+String(k+1).padStart(2,'0')),el('span',null,k+'／'+path.length+' 站完成'));box.append(status);
  const bar=el('progress');bar.max=path.length;bar.value=k;bar.setAttribute('aria-label','已完成站數');box.append(bar);
- if(!done){box.append(el('h4',null,(k+1).toString().padStart(2,'0')+'　'+name),el('p',null,tip));}
+ if(!done){box.append(el('h4',null,name),el('p',null,tip));}
  const actions=el('div','actions');
  function move(next){const previous=box.parentElement;stepState[key]=next;try{localStorage.setItem(stepKey,JSON.stringify(stepState));}catch{}if(previous){const updated=stepCard(i,n);box.replaceWith(updated);updated.tabIndex=-1;updated.focus({preventScroll:true});}}
  if(!done){
   let u=base+'dir/?api=1&destination='+encodeURIComponent(dest)+'&travelmode='+mode;
   if(k>0 && !(i===2&&n===2&&k===3))u=directions(path[k-1][2],dest,mode);
-  actions.append(a((mode==='transit'?'規劃搭車':'步行導航')+' ↗',u,'appaction primary'),button('到咗 ✓',()=>move(k+1)));
-  if(k>0)actions.append(a('由我而家位置 ↗',base+'dir/?api=1&destination='+encodeURIComponent(dest)+'&travelmode='+mode));
+  actions.append(a((mode==='transit'?'搭車導航':'步行導航')+' ↗',u,'appaction primary'),button('到咗 ✓',()=>move(k+1)));
+  if(k>0)actions.append(a('由現時位置 ↗',base+'dir/?api=1&destination='+encodeURIComponent(dest)+'&travelmode='+mode,'appaction journey-quiet'));
  }
- if(k>0)actions.append(button('退返上一站',()=>move(k-1)));
+ if(k>0)actions.append(button('退返上一站',()=>move(k-1),'appaction journey-quiet'));
  box.append(actions);
- const list=el('details');list.append(el('summary',null,'睇晒 '+path.length+' 站'));const ol=el('ol','journey-list');
+ const list=el('details','journey-details');list.append(el('summary',null,'睇晒 '+path.length+' 站'));const ol=el('ol','journey-list');
  path.forEach(([t,_,d],j)=>{const li=el('li',null,(j<k?'✓ ':'')+t);li.append(a('地圖 ↗',search(d),'appaction'));ol.append(li);});list.append(ol);box.append(list);return box;
 }
 const airportKey='taipei-airport-prefs';
@@ -304,7 +304,7 @@ function airportCard(back=false){
  const links=el('div','actions');let timetable=back?'timetable-A1':('dep-A'+(term===1?'12':'13'));
  links.append(a('A1 位置 ↗',search('桃園機捷 A1 台北車站'),'appaction primary'),a('官方班次 ↗','https://www.tymetro.com.tw/tymetro-new/tw/_pages/travel-guide/'+timetable));n.append(el('p','apptip','直達車約 35–39 分鐘 · NT$160／人 · 等車另計'),links);return n;
 }
-days[0].insertBefore(airportCard(),find('.feature',days[0])||find('ol',days[0]));
+days[0].insertBefore(airportCard(),find('.route-picker-box',days[0]));
 days[3].insertBefore(airportCard(true),find('ol',days[3]));
 const scene={
  dihua:['./dihua.jpg','迪化街 · 大稻埕','Adam Jones','CC BY-SA 2.0','https://commons.wikimedia.org/wiki/File:Dihua_Street_Scene_-_Taipei_-_Taiwan_(33996548398).jpg','clay'],
@@ -323,8 +323,7 @@ function photoHero(i,n,headline){
 }
 function styleTiles(){
  slot.forEach((group,i)=>all('[data-option]',group).forEach((b,n)=>{
-  const [url,label,,, ,color]=scene[sceneKeys[i][n]];const labelText=b.textContent;const img=el('img');img.alt='';img.src=url;img.loading='lazy';img.decoding='async';img.addEventListener('error',()=>{img.hidden=true;});
-  const badge=el('span','tile-letter',['A','B','C'][n]);const name=el('span','tile-name',labelText.slice(2));b.dataset.color=color;b.replaceChildren(img,badge,name);
+   const labelText=b.textContent;const badge=el('span','tile-letter',['A','B','C'][n]);const name=el('span','tile-name',labelText.slice(2));b.replaceChildren(badge,name);
  }));
 }
 styleTiles();
@@ -335,14 +334,22 @@ dirSettings.browse.render();
 function preview(i,announce){
  const key=find('[aria-pressed=true]',slot[i])?.dataset.option;if(!key)return;
  const n=Number(key.slice(-1));const [tag,display,area]=pickMeta[i][n];const top=find('.route-preview',days[i]);
- top.replaceChildren(photoHero(i,n,display),el('p','chosen-caption',(announce?'✓ 已換去 ':'✓ 已揀 ')+['A','B','C'][n]+'　'+tag));
- const links=el('div','actions');links.append(button('睇附近美食',()=>applyBranchLink('food',area)),button('睇同區逛街點',()=>applyBranchLink('browse',area)));
- const p=find('[data-panel="'+key+'"]',slot[i]);
- if(p){const map=find('a[href*="google.com/maps"]',p);if(map)links.append(a('路線地圖 ↗',map.href,'appaction primary'));}
- top.append(stepCard(i,n),links);
+ const headline=photoHero(i,n,display);const badge=find('.scene-badge',headline);badge.textContent=['週六 17:30–20:30','週日 14:00–18:30','週一 10:00–16:00'][i]+'　·　'+tag;
+ const marker=el('p','chosen-caption',(announce?'已切換至 ':'目前路線 ')+['A','B','C'][n]);marker.classList.add('sr-only');
+ const nearby=el('div','route-nearby');nearby.append(el('p','subtle','附近有咩好去處？'));
+ const links=el('div','actions');links.append(button('睇附近美食',()=>applyBranchLink('food',area)),button('睇同區逛街點',()=>applyBranchLink('browse',area)));nearby.append(links);
+ top.replaceChildren(headline,marker,stepCard(i,n),nearby);
 }
 slot.forEach((g,i)=>{g.addEventListener('click',e=>{if(e.target.closest('[data-option]'))preview(i,true);});preview(i,false);});
 
+// Keep the selected route prominent; the complete daily schedule stays one tap away.
+for(const [i,day] of days.entries()){
+ const title=find('.daytitle',day);title.classList.add('sr-only');
+ const oldPhoto=find('.feature',day);if(oldPhoto)oldPhoto.classList.add('unused-feature');
+ const timeline=find(':scope > ol',day);if(timeline){
+  const fold=el('details','daily-details');fold.append(el('summary',null,i===3?'早餐、手信同返程備忘':'睇全日時間表'));timeline.before(fold);fold.append(timeline);
+ }
+}
 route();window.addEventListener('hashchange',route);
 window.addEventListener('leaflet-ready',()=>{if(currentView==='map')renderMap(location.hash.startsWith('#map-'));});
 })();
