@@ -32,6 +32,21 @@ hero.hidden=true;priorNav.hidden=true;app.before(appbar);app.replaceChildren(...
 screens.trip.append(strip,...days);
 screens.gifts.append(gifts);screens.plan.append(plan);
 const detail=el('details');detail.append(el('summary',null,'出門備忘、離線同相片來源'),notes,photos);screens.plan.append(detail);
+const safeStore='taipei-right-status-clearance-v1';
+let manualClearance=false;try{manualClearance=localStorage.getItem(safeStore)==='1';}catch{}
+function setRightSafe(){document.documentElement.dataset.rightSpace=String(manualClearance);}
+setRightSafe();
+const safeControls=el('section','safe-controls');safeControls.append(el('strong',null,'顯示與安全邊位'));
+const rc=el('label');const cb=el('input');cb.type='checkbox';cb.checked=manualClearance;
+rc.append(cb,document.createTextNode('右側狀態列／浮掣預留位'));safeControls.append(rc,el('p',null,'預設跟手機回報嘅安全範圍。如果 App 內置瀏覽器右邊仲掩住內容，先開呢個選項。設定只留喺呢部機。'));
+cb.addEventListener('change',()=>{manualClearance=cb.checked;setRightSafe();try{localStorage.setItem(safeStore,cb.checked?'1':'0');}catch{}});
+detail.before(safeControls);
+if(window.top!==window.self){
+ const params=new URLSearchParams(location.search);if(params.get('layoutTest')==='1')for(const side of ['l','r','t','b']){
+  const raw=Number(params.get(side));if(Number.isInteger(raw)&&raw>=0&&raw<=100)document.documentElement.style.setProperty('--test-'+side,raw+'px');
+ }
+}
+
 const dayButtons=days.map((_,i)=>{const b=button('',()=>{if(location.hash!=='#day'+(i+1)) location.hash='day'+(i+1);},'');b.append(el('b',null,'12/'+['05','06','07','08'][i]),el('span',null,dayLabels[i]));strip.append(b);return b;});
 const picker=slot.map((g,i)=>{const shell=el('div','route-picker-box');const title=el('p','subtle','揀一種玩法');const pv=el('div','route-preview');pv.setAttribute('aria-live','polite');shell.append(title,g,pv);const line=find('.live-route-card',days[i]);days[i].insertBefore(shell,find('.feature',days[i])||find('ol',days[i]));return shell;});
 const flow=[
@@ -115,7 +130,7 @@ function route(){let h=location.hash.slice(1);let id='trip',day=lastDay;if(/^day
  if(id==='trip'){lastDay=day;days.forEach((d,i)=>{d.hidden=i!==day;dayButtons[i].setAttribute('aria-pressed',String(i===day));});}
  if(dirSettings[id])dirSettings[id].render();if(id==='plan')refreshSaved();
  if(id==='map') requestAnimationFrame(()=>renderMap(/^map-/.test(h)));
- if(currentView!==id||/^day/.test(h))window.scrollTo(0,0);currentView=id;
+ if(currentView!==id||/^day/.test(h)){window.scrollTo(0,0);requestAnimationFrame(()=>window.scrollTo(0,0));}currentView=id;
 }
 const booking={
  rice:['現場排隊外帶；唔係餐廳訂座','0225592888'],

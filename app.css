@@ -63,3 +63,46 @@ html{scroll-padding-bottom:calc(var(--nav-content) + var(--nav-safe) + 14px)}
  .geomap{height:clamp(195px,65svh,320px)}
 }
 @media(orientation:landscape) and (max-height:320px) and (min-width:580px){.bottomnav{overflow:auto;grid-template-rows:repeat(6,44px)}}
+/* Keep nav and hit targets inside the same asymmetric usable viewport. */
+:root{
+ --os-l:env(safe-area-inset-left,0px);--os-r:env(safe-area-inset-right,0px);
+ --os-t:env(safe-area-inset-top,0px);--os-b:env(safe-area-inset-bottom,0px);
+ --safe-l:max(var(--os-l),var(--test-l,0px));--safe-r:max(var(--os-r),var(--test-r,0px),var(--manual-r,0px));
+ --safe-t:max(var(--os-t),var(--test-t,0px));--safe-b:max(var(--os-b),var(--test-b,0px));
+ --gutter:12px;--edge-l:max(var(--safe-l),var(--gutter));--edge-r:max(var(--safe-r),var(--gutter));
+ --usable:calc(100% - var(--edge-l) - var(--edge-r));--center:calc(50% + (var(--edge-l) - var(--edge-r))/2);
+ --dock-gap:7px;--dock-h:57px;--nav-safe:var(--safe-b);
+}
+:root[data-right-space="true"]{--manual-r:clamp(52px,14vw,76px)}
+body{padding-bottom:calc(var(--dock-h) + var(--safe-b) + var(--dock-gap) + 16px)}
+html{scroll-padding-top:calc(var(--safe-t) + 58px);scroll-padding-bottom:calc(var(--dock-h) + var(--safe-b) + var(--dock-gap) + 12px)}
+.appbar,#content.wrap{
+ width:min(var(--usable),920px);
+ margin-left:max(var(--edge-l),calc(var(--center) - 460px));margin-right:auto;
+}
+.appbar{position:sticky;top:0;z-index:1050;padding:calc(var(--safe-t) + 6px) 0 7px;background:var(--cream);border-bottom:1px solid #dacfba;}
+.appbar strong,.appbar small{overflow-wrap:anywhere}.appbadge{white-space:nowrap}
+.bottomnav{
+ left:var(--center);right:auto;bottom:calc(var(--safe-b) + var(--dock-gap));top:auto;transform:translateX(-50%);
+ width:min(var(--usable),920px);margin:0;max-width:none;min-height:var(--dock-h);padding:4px 5px;
+ border-radius:16px;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:auto;
+}
+.bottomnav a{min-height:44px}.daystrip{margin-top:7px}
+.safe-controls{background:#fff8e9;border:1px solid #ded0b8;border-radius:13px;padding:11px;margin:8px 0}
+.safe-controls p{margin:6px 0;font-size:.8rem}.safe-controls label{min-height:44px;display:flex;align-items:center;gap:8px;font-weight:700;font-size:.84rem}
+.safe-controls input{width:20px;height:20px;accent-color:var(--appgreen)}
+@media(max-width:390px){
+ :root{--gutter:8px}
+ .bottomnav{gap:1px;padding-inline:3px}.bottomnav a{font-size:.62rem}
+ .route-picker-box .choice-tabs button{padding-inline:4px}
+}
+@media(orientation:landscape) and (max-height:540px) and (min-width:580px){
+ :root{--rail:62px;--rail-gap:7px;--rail-left:calc(var(--safe-l) + var(--rail-gap));--edge-l:max(12px,calc(var(--rail-left) + var(--rail) + 10px))}
+ body{padding-bottom:calc(var(--safe-b) + 14px)}
+ .bottomnav{left:var(--rail-left);right:auto;top:calc(var(--safe-t) + var(--rail-gap));bottom:calc(var(--safe-b) + var(--rail-gap));transform:none;
+   width:var(--rail);grid-template-columns:1fr;grid-template-rows:repeat(6,minmax(44px,1fr));border-radius:14px;min-height:0;overflow-y:auto;overscroll-behavior:contain;}
+ .bottomnav a{min-height:44px}.geomap{height:clamp(180px,64svh,320px)}
+ .route-preview{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:6px 8px}
+ .route-preview .scene-hero{grid-column:1;grid-row:1/4;min-height:152px}
+ .route-preview .chosen-caption,.route-preview .journey-card,.route-preview>.actions{grid-column:2;margin:0}
+}

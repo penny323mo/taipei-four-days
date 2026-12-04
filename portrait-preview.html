@@ -1,6 +1,10 @@
-<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>折疊屏旅遊 App 尺寸預覽</title>
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>折疊屏安全邊位預覽</title>
 <style>html{color-scheme:light}body{margin:0;background:#26344f;color:white;font:15px system-ui}header{padding:10px;text-align:center}button{padding:8px;margin:3px;background:#fce5b0;color:#223;border:0;border-radius:6px;cursor:pointer}iframe{display:block;border:0;margin:auto;border-radius:14px;background:white;box-shadow:0 0 0 3px #131c2e}p{margin:5px}</style>
-<header><b>折疊屏四種模式（CSS 尺寸模擬，非手機真機規格）</b><p>
-<button type="button" data-w="360" data-h="760">外屏直 360×760</button><button type="button" data-w="760" data-h="360">外屏橫 760×360</button><button type="button" data-w="740" data-h="840">內屏直 740×840</button><button type="button" data-w="840" data-h="740">內屏橫 840×740</button><button type="button" data-w="320" data-h="640">極窄 320×640</button></p></header>
-<iframe title="台北旅行 App" src="./index.html?v=10#day2" width="360" height="760"></iframe>
-<script>const f=document.querySelector('iframe');document.querySelectorAll('button').forEach(b=>b.onclick=()=>{f.width=b.dataset.w;f.height=b.dataset.h;});</script></html>
+<header><b>折疊屏與不對稱安全區（模擬 CSS 尺寸，非真機規格）</b><p>
+<button data-spec="360,760,0,64,24,24">外屏直 · 右側狀態列</button>
+<button data-spec="760,360,18,64,0,18">外屏橫 · 右側狀態列</button>
+<button data-spec="740,840,0,0,32,24">內屏直 · 頂部狀態列</button>
+<button data-spec="840,740,52,8,20,24">內屏橫 · 左側安全區</button>
+<button data-spec="320,640,0,0,0,0">極窄外屏</button></p></header>
+<iframe title="台北旅行 App" src="./index.html?v=11&layoutTest=1&r=64&t=24&b=24#day2" width="360" height="760"></iframe>
+<script>const f=document.querySelector('iframe');document.querySelectorAll('button').forEach(x=>x.onclick=()=>{const[w,h,l,r,t,b]=x.dataset.spec.split(',');f.width=w;f.height=h;f.src='./index.html?v=11&layoutTest=1&l='+l+'&r='+r+'&t='+t+'&b='+b+'#day2'});</script></html>
