@@ -1,0 +1,6 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>旅遊 App 直屏尺寸檢查</title>
+<style>html{color-scheme:light}body{margin:0;background:#26344f;color:white;font:15px system-ui}header{padding:10px;text-align:center}button{padding:8px;margin:0 5px;background:#fce5b0;color:#223;border:0;border-radius:6px;cursor:pointer}iframe{display:block;border:0;margin:auto;border-radius:16px;background:white;box-shadow:0 0 0 3px #131c2e}p{margin:6px}</style>
+<header><b>iPhone 直屏版面預覽（瀏覽器模擬，非真機）</b><p>CSS 尺寸
+<button type="button" data-w="375" data-h="667">375 × 667</button><button type="button" data-w="390" data-h="844">390 × 844</button><button type="button" data-w="430" data-h="932">430 × 932</button></p></header>
+<iframe title="台北旅行 App" src="./index.html?v=9#day2" width="390" height="844"></iframe>
+<script>const f=document.querySelector('iframe');document.querySelectorAll('button').forEach(b=>b.onclick=()=>{f.width=b.dataset.w;f.height=b.dataset.h;});</script></html>
