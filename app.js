@@ -29,11 +29,11 @@ for(const [id,label] of [['trip','行程'],['map','地圖'],['food','美食'],['
  const x=a(label,'#'+id,'');x.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+icons[id]+'</svg><span>'+label+'</span>';nav.append(x);tabs[id]=x;
 }
 hero.hidden=true;priorNav.hidden=true;app.before(appbar);app.replaceChildren(...Object.values(screens));document.body.append(nav);
-screens.trip.append(cover,strip,...days);
+screens.trip.append(strip,...days);
 screens.gifts.append(gifts);screens.plan.append(plan);
 const detail=el('details');detail.append(el('summary',null,'出門備忘、離線同相片來源'),notes,photos);screens.plan.append(detail);
 const dayButtons=days.map((_,i)=>{const b=button('',()=>{if(location.hash!=='#day'+(i+1)) location.hash='day'+(i+1);},'');b.append(el('b',null,'12/'+['05','06','07','08'][i]),el('span',null,dayLabels[i]));strip.append(b);return b;});
-const picker=slot.map((g,i)=>{const shell=el('div','route-picker-box');const title=el('p','subtle','同一時段 · 3 揀 1');const pv=el('div','route-preview');pv.setAttribute('aria-live','polite');shell.append(title,g,pv);const line=find('.live-route-card',days[i]);days[i].insertBefore(shell,find('.feature',days[i])||find('ol',days[i]));return shell;});
+const picker=slot.map((g,i)=>{const shell=el('div','route-picker-box');const title=el('p','subtle','揀一種玩法');const pv=el('div','route-preview');pv.setAttribute('aria-live','polite');shell.append(title,g,pv);const line=find('.live-route-card',days[i]);days[i].insertBefore(shell,find('.feature',days[i])||find('ol',days[i]));return shell;});
 const flow=[
  [[['walk','永樂市場','步行'],['walk','迪化街','老街'],['walk','寧夏夜市','晚餐']],[['red','中山','R11／G14 · 1號出口'],['walk','誠品南西','由站口步行'],['walk','赤峰街','小店'],['walk','心中山','散步']],[['red','台北101／世貿','R03 · 4號出口'],['walk','101 B1','入商場'],['walk','香堤大道','經微風南山、威秀']]],
  [[['red','中山上車','R11 · 往象山'],['red','101／世貿落車','R03 · 4號出口'],['walk','101 B1','小籠包／手信'],['walk','香堤大道','經微風南山、威秀']],[['walk','誠品南西','中山 1號出口'],['walk','赤峰街','小店'],['walk','雙連','地面或地下街']],[['red','中山上車','R11 · 往象山'],['transfer','台北車站轉藍線','BL12 · 往南港展覽館'],['blue','國父紀念館落車','BL17 · 5號出口'],['walk','松菸園區','再行去誠品']]],
@@ -112,7 +112,7 @@ function renderMap(focus=false){const subset=rows.filter(r=>mapFilter==='全部'
 }
 function route(){let h=location.hash.slice(1);let id='trip',day=lastDay;if(/^day[1-4]$/.test(h)){day=Number(h.slice(-1))-1;}else if(h==='myplan'||h==='photo-notes')id='plan';else if(/^map-/.test(h)){id='map';currentSpot=h.slice(4);}else if(Object.hasOwn(screens,h))id=h;else if(/^choose-[012]$/.test(h))day=Number(h.slice(-1));
  for(const [k,s] of Object.entries(screens)){s.hidden=k!==id;if(k===id)tabs[k].setAttribute('aria-current','page');else tabs[k].removeAttribute('aria-current');}
- if(id==='trip'){lastDay=day;days.forEach((d,i)=>{d.hidden=i!==day;dayButtons[i].setAttribute('aria-pressed',String(i===day));});cover.hidden=day!==0;}
+ if(id==='trip'){lastDay=day;days.forEach((d,i)=>{d.hidden=i!==day;dayButtons[i].setAttribute('aria-pressed',String(i===day));});}
  if(dirSettings[id])dirSettings[id].render();if(id==='plan')refreshSaved();
  if(id==='map') requestAnimationFrame(()=>renderMap(/^map-/.test(h)));
  if(currentView!==id||/^day/.test(h))window.scrollTo(0,0);currentView=id;
@@ -289,12 +289,38 @@ function airportCard(back=false){
  const links=el('div','actions');let timetable=back?'timetable-A1':('dep-A'+(term===1?'12':'13'));
  links.append(a('A1 位置 ↗',search('桃園機捷 A1 台北車站'),'appaction primary'),a('官方班次 ↗','https://www.tymetro.com.tw/tymetro-new/tw/_pages/travel-guide/'+timetable));n.append(el('p','apptip','直達車約 35–39 分鐘 · NT$160／人 · 等車另計'),links);return n;
 }
-days[0].insertBefore(airportCard(),find('.feature',days[0])||find('.route-picker-box',days[0]));
+days[0].insertBefore(airportCard(),find('.feature',days[0])||find('ol',days[0]));
 days[3].insertBefore(airportCard(true),find('ol',days[3]));
+const scene={
+ dihua:['./dihua.jpg','迪化街 · 大稻埕','Adam Jones','CC BY-SA 2.0','https://commons.wikimedia.org/wiki/File:Dihua_Street_Scene_-_Taipei_-_Taiwan_(33996548398).jpg','clay'],
+ sky:['./sky.jpg','台北101 · 信義天際線','Jorge Cancela','CC BY 2.0','https://creativecommons.org/licenses/by/2.0/','plum'],
+ hua:['./huashan.jpg','華山1914 · 夜景','Anas1712','CC BY 4.0','https://commons.wikimedia.org/wiki/File:Huashan_1914_Creative_Park_20230510_193426.jpg','ink'],
+ zhong:['https://thumb.wikimedia.org/wikipedia/commons/thumb/3/34/%E4%B8%AD%E5%B1%B1%E6%8D%B7%E9%81%8B%E7%AB%99%E5%95%86%E5%9C%88_%2852441226310%29.jpg/960px-%E4%B8%AD%E5%B1%B1%E6%8D%B7%E9%81%8B%E7%AB%99%E5%95%86%E5%9C%88_%2852441226310%29.jpg','中山站商圈','迷惘的人生','CC BY-SA 2.0','https://commons.wikimedia.org/wiki/File:中山捷運站商圈_(52441226310).jpg','blue'],
+ song:['https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/Songshan_Cultural_and_Creative_Park_%E6%9D%BE%E5%B1%B1%E6%96%87%E5%89%B5%E5%9C%92%E5%8D%80_-_panoramio.jpg/960px-Songshan_Cultural_and_Creative_Park_%E6%9D%BE%E5%B1%B1%E6%96%87%E5%89%B5%E5%9C%92%E5%8D%80_-_panoramio.jpg','松山文創園區','lienyuan lee','CC BY 3.0','https://commons.wikimedia.org/wiki/File:Songshan_Cultural_and_Creative_Park_松山文創園區_-_panoramio.jpg','green'],
+ xi:['https://thumb.wikimedia.org/wikipedia/commons/thumb/7/75/Ximen%2C_Taipei_-_Ximen4856.jpg/960px-Ximen%2C_Taipei_-_Ximen4856.jpg','西門紅樓 · 夜景','lumoplank','CC0','https://commons.wikimedia.org/wiki/File:Ximen,_Taipei_-_Ximen4856.jpg','red'],
+};
+const sceneKeys=[['dihua','zhong','sky'],['sky','zhong','song'],['hua','song','xi']];
+function photoHero(i,n,headline){
+ const [url,label,credit,license,src,color]=scene[sceneKeys[i][n]];const o=el('figure','scene-hero');o.dataset.color=color;
+ const img=el('img');img.alt=label;img.src=url;img.decoding='async';img.addEventListener('error',()=>{img.hidden=true;});o.append(img);
+ const info=el('div','scene-copy');info.append(el('span','scene-badge',['星期六','星期日','星期一'][i]+' · 路線 '+['A','B','C'][n]),el('h3',null,headline),el('p',null,label+' · 實景'));o.append(info);
+ const cap=el('figcaption','scene-credit');cap.append(a('相片：'+credit,src,''));const m=license.match(/CC BY(-SA)? ([\d.]+)/);if(m)cap.append(document.createTextNode(' · '),a(license,'https://creativecommons.org/licenses/'+(m[1]?'by-sa':'by')+'/'+m[2]+'/',''));o.append(cap);return o;
+}
+function styleTiles(){
+ slot.forEach((group,i)=>all('[data-option]',group).forEach((b,n)=>{
+  const [url,label,,, ,color]=scene[sceneKeys[i][n]];const labelText=b.textContent;const img=el('img');img.alt='';img.src=url;img.loading='lazy';img.decoding='async';img.addEventListener('error',()=>{img.hidden=true;});
+  const badge=el('span','tile-letter',['A','B','C'][n]);const name=el('span','tile-name',labelText.slice(2));b.dataset.color=color;b.replaceChildren(img,badge,name);
+ }));
+}
+styleTiles();
+const pretty={browse:{'迪化街南段・永樂市場':'dihua','赤峰街・心中山':'zhong','台北101購物中心':'sky','華山1914':'hua','松山文創園區':'song','西門町・紅樓':'xi'}};
+for(const r of db.browse){const k=pretty.browse[r.name];if(!k)continue;const [url,title,credit,license,src]=scene[k];r.photo={image:url,photo:title+' · '+credit+' · '+license,photoLink:src};}
+dirSettings.browse.render();
+
 function preview(i,announce){
  const key=find('[aria-pressed=true]',slot[i])?.dataset.option;if(!key)return;
  const n=Number(key.slice(-1));const [tag,display,area]=pickMeta[i][n];const top=find('.route-preview',days[i]);
- top.replaceChildren(el('p','subtle',(announce?'已切換去 ':'目前行程 · ')+['A','B','C'][n]+'  /  '+tag),el('h3',null,display));
+ top.replaceChildren(photoHero(i,n,display),el('p','chosen-caption',(announce?'✓ 已換去 ':'✓ 已揀 ')+['A','B','C'][n]+'　'+tag));
  const links=el('div','actions');links.append(button('睇附近美食',()=>applyBranchLink('food',area)),button('睇同區逛街點',()=>applyBranchLink('browse',area)));
  const p=find('[data-panel="'+key+'"]',slot[i]);
  if(p){const map=find('a[href*="google.com/maps"]',p);if(map)links.append(a('路線地圖 ↗',map.href,'appaction primary'));}
